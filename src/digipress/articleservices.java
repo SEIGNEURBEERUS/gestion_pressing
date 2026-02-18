@@ -1,0 +1,935 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JInternalFrame.java to edit this template
+ */
+package digipress;
+
+// Imports Java Swing
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+// Imports de la BDD
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+// Imports de notre architecture
+import dao.ArticleDao;
+import dao.ServiceDao;
+import dao.TarifDao;
+import models.Article;
+import models.Service;
+import models.Tarif;
+import models.TarifDisplay;
+
+/**
+ * Panel UI pour la gestion des Articles, Services et Tarifs.
+ * C'est un module 3-en-1 (Admin).
+ */
+/**
+ *
+ * @author SITELE GERMAIN
+ */
+public class articleservices extends javax.swing.JInternalFrame {
+
+    // DAOs
+    private ArticleDao articleDao;
+    private ServiceDao serviceDao;
+    private TarifDao tarifDao;
+    
+    
+    // Listes pour stocker les objets chargés (pour les JComboBox et les clics de table)
+    private List<Article> globalArticleList;
+    private List<Service> globalServiceList;
+    private List<TarifDisplay> globalTarifList;
+    
+    
+  
+
+    // Pour stocker les IDs des éléments sélectionnés dans les tables
+    private int selectedArticleId = -1;
+    private int selectedServiceId = -1;
+    private int selectedTarifId = -1;
+    /**
+     * Creates new form articles
+     */
+    public articleservices() {
+        initComponents();
+        
+        // Initialiser les DAOs
+        articleDao = new ArticleDao();
+        serviceDao = new ServiceDao();
+        tarifDao = new TarifDao();
+        
+        
+        // Initialiser les listes
+        globalArticleList = new ArrayList<>();
+        globalServiceList = new ArrayList<>();
+        globalTarifList = new ArrayList<>();
+        
+        // Configurer les en-têtes des tables
+        configurerTables();
+        
+        // Charger toutes les données au démarrage
+        chargerDonneesInitiales();
+        
+        // Mettre les formulaires dans un état initial propre
+        etatInitialFormulaires();
+    }
+
+     /**
+     * Définit les en-têtes des colonnes pour nos 3 JTables.
+     * C'est une bonne pratique de le faire ici plutôt que dans le designer.
+     */
+    private void configurerTables() {
+    // Table Articles
+    DefaultTableModel modelArticles = (DefaultTableModel) tabListeArticle.getModel();
+    modelArticles.setColumnIdentifiers(new Object[]{"ID", "Nom de l'article", " Description "});
+
+   javax.swing.table.DefaultTableModel modelServices = (javax.swing.table.DefaultTableModel) tabService.getModel();
+    // Définir un seul titre de colonne
+    modelServices.setColumnIdentifiers(new Object[]{"Nom du service"});
+
+    // Table Tarifs
+    DefaultTableModel modelTarifs = (DefaultTableModel) tabTarif.getModel();
+    modelTarifs.setColumnIdentifiers(new Object[]{" Article ", " Service ", "Prix (FCFA)"});
+}
+    /**
+     * Appelle toutes les méthodes de chargement au démarrage.
+     */
+    private void chargerDonneesInitiales() {
+        chargerArticles();
+        chargerServices();
+        chargerTarifs();
+    }
+    
+    /**
+     * Réinitialise les formulaires et désactive les boutons d'action.
+     */
+    private void etatInitialFormulaires() {
+        viderChampsArticle();
+        viderChampsService();
+        viderChampsTarif();
+    }
+     /**
+     * Charge les articles depuis le DAO et remplit :
+     * 1. La table tblArticles.
+     * 2. Le JComboBox comboArticle (pour la section Tarification).
+     */
+    private void chargerArticles() {
+        try {
+        // 1. Vider
+        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tabListeArticle.getModel();
+        model.setRowCount(0); 
+        cmbArticle.removeAllItems();
+
+        // 2. Charger
+        globalArticleList = articleDao.listerArticles();
+        
+        // 3. Remplir
+        for (models.Article article : globalArticleList) {
+            model.addRow(new Object[]{
+                article.getId(),
+                article.getNomArticle(), // <--- CORRECTION : Utiliser getNomArticle()
+                article.getDescription()
+            });
+            cmbArticle.addItem(article);
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    }
+    
+    /**
+     * Vide les champs du formulaire Article et réinitialise l'état.
+     */
+    private void viderChampsArticle() {
+        txtNomArticle.setText("");
+        txtDescription.setText("");
+        selectedArticleId = -1;
+        tabListeArticle.clearSelection();
+        btnModifierArticle.setEnabled(false);
+        btnSupprimerArticle.setEnabled(false);
+    }
+    
+    
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        jPanel1 = new javax.swing.JPanel();
+        lblDescription = new javax.swing.JLabel();
+        btnModifierArticle = new javax.swing.JButton();
+        txtNomArticle = new javax.swing.JTextField();
+        txtDescription = new javax.swing.JTextField();
+        lblNomArticle = new javax.swing.JLabel();
+        btnAjouterArticle = new javax.swing.JButton();
+        jPanel2 = new javax.swing.JPanel();
+        scpListeArticle = new javax.swing.JScrollPane();
+        tabListeArticle = new javax.swing.JTable();
+        btnSupprimerArticle = new javax.swing.JButton();
+        jPanel3 = new javax.swing.JPanel();
+        lblNomService = new javax.swing.JLabel();
+        scpService = new javax.swing.JScrollPane();
+        tabService = new javax.swing.JTable();
+        btnSupprimerService = new javax.swing.JButton();
+        btnAjouterService = new javax.swing.JButton();
+        txtNomService = new javax.swing.JTextField();
+        jPanel4 = new javax.swing.JPanel();
+        lblArticle = new javax.swing.JLabel();
+        lblService = new javax.swing.JLabel();
+        lblPrix = new javax.swing.JLabel();
+        btnEnregistrerTarif = new javax.swing.JButton();
+        cmbArticle = new javax.swing.JComboBox<>();
+        cmbService = new javax.swing.JComboBox<>();
+        spPrix = new javax.swing.JSpinner();
+        scpTarif = new javax.swing.JScrollPane();
+        tabTarif = new javax.swing.JTable();
+        btnSupprimerTarif = new javax.swing.JButton();
+
+        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Article"));
+
+        lblDescription.setText("Description");
+
+        btnModifierArticle.setText("Modifier");
+        btnModifierArticle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnModifierArticleActionPerformed(evt);
+            }
+        });
+
+        lblNomArticle.setText("Nom de l´article");
+
+        btnAjouterArticle.setText("Ajouter");
+        btnAjouterArticle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAjouterArticleActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addComponent(btnAjouterArticle)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 158, Short.MAX_VALUE)
+                        .addComponent(btnModifierArticle)
+                        .addGap(151, 151, 151))
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblDescription, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblNomArticle, javax.swing.GroupLayout.PREFERRED_SIZE, 105, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(37, 37, 37)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(txtNomArticle, javax.swing.GroupLayout.DEFAULT_SIZE, 149, Short.MAX_VALUE)
+                            .addComponent(txtDescription))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNomArticle, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtNomArticle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblDescription, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtDescription, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 30, Short.MAX_VALUE)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnModifierArticle)
+                    .addComponent(btnAjouterArticle))
+                .addGap(37, 37, 37))
+        );
+
+        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("Liste des articles"));
+
+        tabListeArticle.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "ID", "Nom de l´article", "Description"
+            }
+        ));
+        tabListeArticle.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tabListeArticleMouseClicked(evt);
+            }
+        });
+        scpListeArticle.setViewportView(tabListeArticle);
+
+        btnSupprimerArticle.setText("Supprimer");
+        btnSupprimerArticle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSupprimerArticleActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
+        jPanel2.setLayout(jPanel2Layout);
+        jPanel2Layout.setHorizontalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addGap(191, 191, 191)
+                        .addComponent(btnSupprimerArticle))
+                    .addGroup(jPanel2Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(scpListeArticle, javax.swing.GroupLayout.PREFERRED_SIZE, 443, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(13, Short.MAX_VALUE))
+        );
+        jPanel2Layout.setVerticalGroup(
+            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel2Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(scpListeArticle, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnSupprimerArticle)
+                .addContainerGap(114, Short.MAX_VALUE))
+        );
+
+        jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("Service"));
+
+        lblNomService.setText("Nom du service");
+
+        tabService.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Nom du service"
+            }
+        ));
+        tabService.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tabServiceMouseClicked(evt);
+            }
+        });
+        scpService.setViewportView(tabService);
+
+        btnSupprimerService.setText("Supprimer");
+        btnSupprimerService.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSupprimerServiceActionPerformed(evt);
+            }
+        });
+
+        btnAjouterService.setText("Ajouter");
+        btnAjouterService.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAjouterServiceActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap(106, Short.MAX_VALUE)
+                .addComponent(btnSupprimerService)
+                .addGap(169, 169, 169))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(scpService, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(lblNomService, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtNomService, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnAjouterService)))
+                .addGap(42, 42, 42))
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel3Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblNomService, javax.swing.GroupLayout.PREFERRED_SIZE, 38, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnAjouterService)
+                    .addComponent(txtNomService, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(scpService, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnSupprimerService)
+                .addContainerGap())
+        );
+
+        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("Tarification"));
+
+        lblArticle.setText("Article");
+
+        lblService.setText("Service");
+
+        lblPrix.setText("Prix");
+
+        btnEnregistrerTarif.setText("Enregistrer le tarif");
+        btnEnregistrerTarif.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEnregistrerTarifActionPerformed(evt);
+            }
+        });
+
+        cmbArticle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbArticleActionPerformed(evt);
+            }
+        });
+
+        cmbService.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbServiceActionPerformed(evt);
+            }
+        });
+
+        spPrix.setModel(new javax.swing.SpinnerNumberModel(0, 0, null, 0));
+
+        tabTarif.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Article", "Service", "Tarif"
+            }
+        ));
+        tabTarif.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tabTarifMouseClicked(evt);
+            }
+        });
+        scpTarif.setViewportView(tabTarif);
+
+        btnSupprimerTarif.setText("Supprimer le tarif");
+        btnSupprimerTarif.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSupprimerTarifActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
+        jPanel4.setLayout(jPanel4Layout);
+        jPanel4Layout.setHorizontalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(scpTarif, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblArticle, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblService, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(lblPrix, javax.swing.GroupLayout.PREFERRED_SIZE, 65, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(40, 40, 40)
+                        .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(cmbService, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cmbArticle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(spPrix, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(169, 169, 169)
+                        .addComponent(btnEnregistrerTarif))
+                    .addGroup(jPanel4Layout.createSequentialGroup()
+                        .addGap(97, 97, 97)
+                        .addComponent(btnSupprimerTarif)))
+                .addContainerGap(84, Short.MAX_VALUE))
+        );
+        jPanel4Layout.setVerticalGroup(
+            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel4Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblArticle, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbArticle, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblService, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbService, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPrix, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(spPrix, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnEnregistrerTarif)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(scpTarif, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnSupprimerTarif)
+                .addContainerGap())
+        );
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 15, Short.MAX_VALUE))
+                    .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(26, 26, 26)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addContainerGap(12, Short.MAX_VALUE))
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnAjouterArticleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAjouterArticleActionPerformed
+        // TODO add your handling code here:
+       String nom = txtNomArticle.getText().trim();
+        String description = txtDescription.getText().trim();
+
+        if (nom.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Le nom de l'article est obligatoire.", " Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Article article = new Article(nom, description);
+        try {
+            articleDao.ajouterArticle(article);
+            JOptionPane.showMessageDialog(this, "Article ajouté avec succès !");
+            chargerArticles(); // Rafraîchir la table ET la liste déroulante
+            viderChampsArticle();
+        } catch (SQLException e) {
+            if (e.getMessage().contains("Duplicate entry")) {
+                JOptionPane.showMessageDialog(this, "Ce nom d'article existe déjà.", "Erreur de Doublon", JOptionPane.ERROR_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this, "Erreur lors de l'ajout de l'article : " + e.getMessage(), " Erreur BDD", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnAjouterArticleActionPerformed
+
+    private void btnSupprimerArticleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSupprimerArticleActionPerformed
+        // TODO add your handling code here:
+         if (selectedArticleId == -1) {
+            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un article dans la table.", " Action impossible ", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int reponse = JOptionPane.showConfirmDialog(this, 
+                "Voulez-vous vraiment supprimer cet article ?\nAttention : cela supprimera aussi tous les tarifs associés !", 
+                " Confirmation de suppression ", 
+                JOptionPane.YES_NO_OPTION, 
+                JOptionPane.WARNING_MESSAGE);
+        
+        if (reponse == JOptionPane.YES_OPTION) {
+            try {
+                articleDao.supprimerArticle(selectedArticleId);
+                JOptionPane.showMessageDialog(this, "Article supprimé.");
+                chargerArticles(); // Rafraîchir la table des articles
+                chargerTarifs(); // Rafraîchir la table des tarifs (car ils sont supprimés en cascade)
+                viderChampsArticle();
+            } catch (SQLException e) {
+                 JOptionPane.showMessageDialog(this, " Erreur lors de la suppression :  " + e.getMessage(), " Erreur BDD", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnSupprimerArticleActionPerformed
+
+    private void btnModifierArticleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnModifierArticleActionPerformed
+        // TODO add your handling code here:
+        if (selectedArticleId == -1) {
+            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un article dans la table.", " Action impossible", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        String nom = txtNomArticle.getText().trim();
+        String description = txtDescription.getText().trim();
+
+        if (nom.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Le nom de l'article est obligatoire.", " Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Article article = new Article(selectedArticleId, nom, description);
+        try {
+            articleDao.modifierArticle(article);
+            JOptionPane.showMessageDialog(this, "Article modifié avec succès !");
+            chargerArticles();
+            viderChampsArticle();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Erreur lors de la modification : " + e.getMessage(), " Erreur BDD", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnModifierArticleActionPerformed
+
+    private void tabListeArticleMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabListeArticleMouseClicked
+        // TODO add your handling code here:
+        int rowIndex = tabListeArticle.getSelectedRow();
+        if (rowIndex == -1) return; // Si l'utilisateur clique sur l'en-tête
+
+        DefaultTableModel model = (DefaultTableModel) tabListeArticle.getModel();
+        selectedArticleId = (int) model.getValueAt(rowIndex, 0); // Colonne ID
+        
+        txtNomArticle.setText((String) model.getValueAt(rowIndex, 1)); // Colonne Nom
+        txtDescription.setText((String) model.getValueAt(rowIndex, 2)); // Colonne Description
+        
+        // Activer les boutons d'action
+        btnModifierArticle.setEnabled(true);
+        btnSupprimerArticle.setEnabled(true);
+    }//GEN-LAST:event_tabListeArticleMouseClicked
+
+    private void btnAjouterServiceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAjouterServiceActionPerformed
+        // TODO add your handling code here:
+        // 1. Récupérer le nom
+    String nom = txtNomService.getText().trim();
+
+    if (nom.isEmpty()) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Veuillez entrer un nom.");
+        return;
+    }
+
+    // 2. Vérifier le texte du bouton pour savoir quoi faire
+    // Si le bouton affiche "Ajouter", on crée. Sinon (si "Modifier"), on met à jour.
+    
+    if (btnAjouterService.getText().equals("Ajouter")) {
+        // --- CAS : AJOUT ---
+        Service nouvService = new Service(0, nom); // 0 car l'ID est auto-généré
+        try {
+            serviceDao.ajouterService(nouvService);
+            javax.swing.JOptionPane.showMessageDialog(this, "Service ajouté !");
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Erreur ajout : " + e.getMessage());
+        }
+        
+    } else {
+        // --- CAS : MODIFICATION ---
+        // On utilise l'ID qu'on a récupéré lors du clic sur le tableau
+        Service serviceModif = new Service(selectedServiceId, nom);
+        try {
+            serviceDao.modifierService(serviceModif); // Vous devez avoir cette méthode dans le DAO
+            javax.swing.JOptionPane.showMessageDialog(this, "Service modifié !");
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, "Erreur modification : " + e.getMessage());
+        }
+    }
+
+    // 3. Après l'action, on remet tout à zéro
+    viderChampsService();
+    chargerTableServices(); // Rafraîchir le tableau
+    }//GEN-LAST:event_btnAjouterServiceActionPerformed
+
+    private void btnSupprimerServiceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSupprimerServiceActionPerformed
+        // TODO add your handling code here:
+        if (selectedServiceId == -1) {
+            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un service dans la table.", "Action impossible", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        int reponse = JOptionPane.showConfirmDialog(this, 
+                "Voulez-vous vraiment supprimer ce service ?\nAttention : cela supprimera aussi tous les tarifs associés !", 
+                "Confirmation de suppression", 
+                JOptionPane.YES_NO_OPTION, 
+                JOptionPane.WARNING_MESSAGE);
+        
+        if (reponse == JOptionPane.YES_OPTION) {
+            try {
+                serviceDao.supprimerService(selectedServiceId);
+                JOptionPane.showMessageDialog(this, "Service supprimé.");
+                chargerServices(); // Rafraîchir la table des services
+                chargerTarifs(); // Rafraîchir la table des tarifs (car ils sont supprimés en cascade)
+                viderChampsService();
+            } catch (SQLException e) {
+                 JOptionPane.showMessageDialog(this, "Erreur lors de la suppression : " + e.getMessage(), " Erreur BDD", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnSupprimerServiceActionPerformed
+
+    private void tabTarifMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabTarifMouseClicked
+        // TODO add your handling code here:
+int rowIndex = tabTarif.getSelectedRow();
+    if (rowIndex == -1) return;
+    
+    // 1. Récupérer l'objet TarifDisplay de la ligne
+    // (Assurez-vous que globalTarifList contient bien des TarifDisplay)
+    models.TarifDisplay selectedTarif = globalTarifList.get(rowIndex);
+    
+    // 2. Remplir le prix
+    // (Adapter spPrix ou txtPrix selon votre interface)
+    spPrix.setValue(selectedTarif.getPrixFinal()); 
+    
+    // 3. Sélectionner l'ARTICLE (Ça marchait déjà, mais on sécurise)
+    String nomArticleCible = selectedTarif.getNomArticle().trim();
+    
+    for (int i = 0; i < cmbArticle.getItemCount(); i++) {
+        models.Article art = (models.Article) cmbArticle.getItemAt(i);
+        if (art.getNomArticle().trim().equals(nomArticleCible)) {
+            cmbArticle.setSelectedIndex(i);
+            break;
+        }
+    }
+    
+    // 4. Sélectionner le SERVICE (La partie qui posait problème)
+    String nomServiceCible = selectedTarif.getNomService().trim();
+    
+    for (int i = 0; i < cmbService.getItemCount(); i++) {
+        // Attention : bien caster en (Service) et prendre l'item de cmbService
+        models.Service serv = (models.Service) cmbService.getItemAt(i);
+        
+        // Comparaison des noms
+        if (serv.getNomService().trim().equals(nomServiceCible)) {
+            cmbService.setSelectedIndex(i);
+            break; // On a trouvé, on arrête
+        }
+    }
+    
+    // 5. Stocker l'ID pour une éventuelle suppression
+    selectedTarifId = selectedTarif.getIdTarif();
+    btnSupprimerTarif.setEnabled(true);
+    }//GEN-LAST:event_tabTarifMouseClicked
+
+    private void btnEnregistrerTarifActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEnregistrerTarifActionPerformed
+        // TODO add your handling code here:
+         // 1. Récupérer les objets sélectionnés dans les JComboBox
+        Article selectedArticle = (Article) cmbArticle.getSelectedItem();
+        Service selectedService = (Service) cmbService.getSelectedItem();
+        double prix = ((Number) spPrix.getValue()).doubleValue();
+        
+        // 2. Valider
+        if (selectedArticle == null || selectedService == null) {
+            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un article et un service.", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        if (prix <= 0) {
+             JOptionPane.showMessageDialog(this, "Le prix doit être positif.", "Validation", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        // 3. Créer l'objet Tarif (avec les IDs)
+        Tarif tarif = new Tarif(selectedArticle.getId(), selectedService.getId(), prix);
+        
+        // 4. Envoyer au DAO
+        try {
+            tarifDao.ajouterTarif(tarif);
+            JOptionPane.showMessageDialog(this, "Tarif enregistré avec succès !");
+            chargerTarifs(); // Rafraîchir la table des tarifs
+            viderChampsTarif();
+        } catch (Exception e) {
+             JOptionPane.showMessageDialog(this, "Erreur lors de l'enregistrement du tarif : " + e.getMessage(), " Erreur BDD", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_btnEnregistrerTarifActionPerformed
+
+    private void btnSupprimerTarifActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSupprimerTarifActionPerformed
+        // TODO add your handling code here:
+        if (selectedTarifId == -1) {
+            JOptionPane.showMessageDialog(this, "Veuillez sélectionner un tarif dans la table.", "Action impossible", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        
+        int reponse = JOptionPane.showConfirmDialog(this, 
+                "Voulez-vous vraiment supprimer ce tarif ?", 
+                "Confirmation de suppression", 
+                JOptionPane.YES_NO_OPTION, 
+                JOptionPane.WARNING_MESSAGE);
+        
+        if (reponse == JOptionPane.YES_OPTION) {
+            try {
+                tarifDao.supprimerTarif(selectedTarifId);
+                JOptionPane.showMessageDialog(this, "Tarif supprimé.");
+                chargerTarifs();
+                viderChampsTarif();
+            } catch (Exception e) {
+                 JOptionPane.showMessageDialog(this, "Erreur lors de la suppression : " + e.getMessage(), " Erreur BDD", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }//GEN-LAST:event_btnSupprimerTarifActionPerformed
+
+    private void tabServiceMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tabServiceMouseClicked
+        // TODO add your handling code here:
+// 1. Récupérer la ligne cliquée
+    int rowIndex = tabService.getSelectedRow();
+    if (rowIndex == -1) return;
+    
+    try {
+        // 2. Récupérer l'objet Service correspondant dans la liste
+        // (C'est beaucoup plus sûr que de lire les colonnes du tableau)
+        models.Service serviceSelectionne = globalServiceList.get(rowIndex);
+        
+        // 3. Sauvegarder l'ID pour la modification/suppression
+        selectedServiceId = serviceSelectionne.getId();
+        
+        // 4. Remplir le champ de texte
+        // Assurez-vous que votre champ s'appelle bien txtNomService
+        txtNomService.setText(serviceSelectionne.getNomService()); 
+        
+        // 5. Changer l'état des boutons
+        btnAjouterService.setText("Modifier");
+        btnSupprimerService.setEnabled(true);
+        
+    } catch (Exception e) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Erreur lors de la sélection : " + e.getMessage());
+    }
+    }//GEN-LAST:event_tabServiceMouseClicked
+
+    private void cmbArticleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbArticleActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbArticleActionPerformed
+
+    private void cmbServiceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbServiceActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbServiceActionPerformed
+
+    // =========================================================================
+    // PARTIE 3 : LOGIQUE "TARIFICATION"
+    // =========================================================================
+
+    /**
+     * Charge la grille tarifaire depuis le DAO et remplit la table tblTarifs.
+     * Utilise le TarifDisplay pour afficher les noms.
+     */
+    private void chargerTarifs() {
+        DefaultTableModel model = (DefaultTableModel) tabTarif.getModel();
+        model.setRowCount(0);
+        
+        try {
+            globalTarifList = tarifDao.listerTarifsPourAffichage();
+            for (TarifDisplay tarif : globalTarifList) {
+                model.addRow(new Object[]{
+                    tarif.getNomArticle(),
+                    tarif.getNomService(),
+                    tarif.getPrixFinal()
+                });
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erreur lors du chargement des tarifs : " + e.getMessage(), "Erreur BDD", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+    
+    /**
+     * Vide les champs du formulaire Tarif et réinitialise l'état.
+     */
+    private void viderChampsTarif() {
+        cmbArticle.setSelectedIndex(-1); // Désélectionner
+        cmbService.setSelectedIndex(-1);
+        spPrix.setValue(0);
+        selectedTarifId = -1;
+        tabTarif.clearSelection();
+        btnSupprimerTarif.setEnabled(false);
+    }
+    
+    /**
+     * Charge les services depuis le DAO et remplit :
+     * 1. La table tblServices.
+     * 2. Le JComboBox comboService (pour la section Tarification).
+     */
+    private void chargerServices() {
+        try {
+        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tabService.getModel();
+        model.setRowCount(0);
+        cmbService.removeAllItems();
+
+        globalServiceList = serviceDao.listerServices();
+        
+        for (models.Service service : globalServiceList) {
+            model.addRow(new Object[]{
+               
+                service.getNomService() // <--- CORRECTION : Utiliser getNomService()
+            });
+            cmbService.addItem(service);
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    }
+    
+    /**
+     * Vide les champs du formulaire Service et réinitialise l'état.
+     */
+    private void viderChampsService() {
+        txtNomService.setText("");
+    selectedServiceId = -1; // On oublie l'ID sélectionné
+    btnAjouterService.setText("Ajouter"); // On remet le bouton en mode Ajout
+    btnSupprimerService.setEnabled(false);
+    tabService.clearSelection();
+    }
+    
+    
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAjouterArticle;
+    private javax.swing.JButton btnAjouterService;
+    private javax.swing.JButton btnEnregistrerTarif;
+    private javax.swing.JButton btnModifierArticle;
+    private javax.swing.JButton btnSupprimerArticle;
+    private javax.swing.JButton btnSupprimerService;
+    private javax.swing.JButton btnSupprimerTarif;
+    private javax.swing.JComboBox<models.Article> cmbArticle;
+    private javax.swing.JComboBox<models.Service> cmbService;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JPanel jPanel4;
+    private javax.swing.JLabel lblArticle;
+    private javax.swing.JLabel lblDescription;
+    private javax.swing.JLabel lblNomArticle;
+    private javax.swing.JLabel lblNomService;
+    private javax.swing.JLabel lblPrix;
+    private javax.swing.JLabel lblService;
+    private javax.swing.JScrollPane scpListeArticle;
+    private javax.swing.JScrollPane scpService;
+    private javax.swing.JScrollPane scpTarif;
+    private javax.swing.JSpinner spPrix;
+    private javax.swing.JTable tabListeArticle;
+    private javax.swing.JTable tabService;
+    private javax.swing.JTable tabTarif;
+    private javax.swing.JTextField txtDescription;
+    private javax.swing.JTextField txtNomArticle;
+    private javax.swing.JTextField txtNomService;
+    // End of variables declaration//GEN-END:variables
+
+    private void chargerTableServices() {
+   // 1. Récupérer le modèle
+    javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) tabService.getModel();
+    
+    // 2. Vider le tableau
+    model.setRowCount(0);
+    
+    try {
+        // 3. Récupérer la liste
+        globalServiceList = serviceDao.listerServices(); 
+        
+        // 4. Remplir le tableau
+        for (models.Service s : globalServiceList) {
+            // --- CORRECTION ICI ---
+            // On met le NOM en premier. 
+            // Si vous avez une seule colonne, c'est celle-ci qui sera affichée.
+            model.addRow(new Object[]{
+                s.getNomService(),  // <--- LE NOM EN PREMIER !
+             
+            });
+        }
+    } catch (Exception e) {
+        javax.swing.JOptionPane.showMessageDialog(this, "Erreur lors du chargement des services : " + e.getMessage());
+    }
+    }
+}
